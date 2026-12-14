@@ -1,0 +1,65 @@
+# Inputs for SPEC.md. Copy to sdk.inputs.yaml and edit.
+# Every value below is an example. Nothing here is a real provider, scope or credential.
+# Key meanings: SPEC.md section 4.
+
+kind: provider                 # provider | agent | tooling
+domain: design                 # provider and agent kinds
+provider: figma                # provider and agent kinds
+# tool: lint                   # tooling kind only
+
+npm_scope: "@internal"
+description: Typed Node.js SDK for the Figma REST API.
+license: UNLICENSED
+
+languages_planned: [ts]        # more than one entry selects the packages/ts layout (T2)
+node_floor: 22                 # one supported Node major
+
+versions:                      # resolve with `npm view <pkg> version` on the day you generate
+  biome: 2.6.11                # exact, no range
+  typescript: 7.0.2
+  types_node: ^22
+
+provider_spec: https://github.com/figma/rest-api-spec   # URL, file path, or "unknown"
+runtime: stateless             # stateless | process (N1)
+
+credentials:                   # env is a variable NAME, never a value
+  - env: FIGMA_API_TOKEN
+    description: Personal access token with file read and comment write scopes.
+    keychain_service: figma-api
+    keychain_account: default
+
+capabilities:
+  - id: post-comment
+    summary: Post a comment on a file.
+    tier: HARNESS              # HARNESS | PASSTHROUGH | SDK-NATIVE (N3)
+    principle: P2
+    idempotent: false          # true only when retrying is proven safe
+    status:
+      supported: true
+      implemented: false       # the scaffold always starts at false
+      environment: true
+      policy: true
+    permissions: ["file_comments:write"]
+    limits: see the provider rate-limit docs
+    binaries: []
+
+  - id: get-file
+    summary: Fetch one file by key.
+    tier: HARNESS
+    principle: P2
+    idempotent: true
+    status: { supported: true, implemented: false, environment: true, policy: true }
+    permissions: ["file_content:read"]
+    limits: see the provider rate-limit docs
+    binaries: []
+
+non_goals:
+  - No retry of comment posting, since a retry can post twice.
+  - No storage of file contents or tokens.
+  - No business rules such as design review or approval workflows.
+
+tenets:                        # optional
+  - The SDK is a thin, governed path to the provider.
+
+ci_provider: github-actions    # optional
+mirror_target: none            # optional (N10)
